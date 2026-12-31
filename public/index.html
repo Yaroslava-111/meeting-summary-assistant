@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Помощник по итогам встречи</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar__inner">
+      <h1 class="logo">Итоги встречи</h1>
+      <p class="tagline">Расшифровка → резюме и задачи</p>
+    </div>
+  </header>
+
+  <main class="layout">
+    <!-- Левая колонка: ввод и история -->
+    <section class="column column--input">
+      <form class="card" id="summarize-form">
+        <h2 class="card__title">Расшифровка встречи</h2>
+
+        <label class="field">
+          <span class="field__label">Название (необязательно)</span>
+          <input
+            type="text"
+            id="meeting-title"
+            class="input"
+            maxlength="120"
+            placeholder="Например: планирование релиза 2.4"
+          >
+        </label>
+
+        <label class="field">
+          <span class="field__label">Текст встречи</span>
+          <textarea
+            id="transcript"
+            class="input input--textarea"
+            rows="14"
+            required
+            placeholder="Вставьте расшифровку или протокол встречи..."
+          ></textarea>
+        </label>
+
+        <div class="field__meta">
+          <span id="char-count" class="hint">0 символов</span>
+          <span id="length-warning" class="hint hint--warn" hidden></span>
+        </div>
+
+        <button type="submit" class="btn btn--primary" id="submit-btn">
+          Собрать итоги
+        </button>
+
+        <p class="hint" id="form-error" role="alert" hidden></p>
+      </form>
+
+      <section class="card" id="history-card">
+        <div class="card__head">
+          <h2 class="card__title">История</h2>
+          <span class="hint" id="history-total"></span>
+        </div>
+
+        <form class="filters" id="history-filters">
+          <label class="field">
+            <span class="field__label">Поиск</span>
+            <input
+              type="search"
+              id="filter-q"
+              class="input"
+              placeholder="Название или резюме"
+            >
+          </label>
+
+          <div class="filters__dates">
+            <label class="field">
+              <span class="field__label">С даты</span>
+              <input type="date" id="filter-date-from" class="input">
+            </label>
+            <label class="field">
+              <span class="field__label">По дату</span>
+              <input type="date" id="filter-date-to" class="input">
+            </label>
+          </div>
+
+          <div class="filters__actions">
+            <button type="submit" class="btn btn--ghost">Применить</button>
+            <button type="button" class="btn btn--ghost" id="filters-reset">Сбросить</button>
+          </div>
+        </form>
+
+        <ul class="history" id="history-list"></ul>
+
+        <p class="hint" id="history-empty" hidden>Ничего не найдено</p>
+      </section>
+    </section>
+
+    <!-- Правая колонка: результат -->
+    <section class="column column--result">
+      <div class="card" id="result-card">
+        <div class="card__head">
+          <h2 class="card__title" id="result-title">Результат</h2>
+          <div class="result__actions" id="result-actions" hidden>
+            <a class="btn btn--ghost" id="export-md" href="#" download>Markdown</a>
+            <a class="btn btn--ghost" id="export-csv" href="#" download>CSV</a>
+            <button type="button" class="btn btn--ghost" id="copy-md">Копировать</button>
+            <button type="button" class="btn btn--danger" id="delete-meeting">Удалить</button>
+          </div>
+        </div>
+
+        <div class="result__meta" id="result-meta" hidden></div>
+
+        <div class="skeleton" id="result-loading" hidden>
+          <div class="skeleton__line"></div>
+          <div class="skeleton__line"></div>
+          <div class="skeleton__line skeleton__line--short"></div>
+          <p class="hint">Модель анализирует встречу...</p>
+        </div>
+
+        <div id="result-body">
+          <p class="hint" id="result-placeholder">
+            Вставьте расшифровка и нажмите «Собрать итоги». Результат появится здесь
+            и сохранится в истории.
+          </p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script src="app.js"></script>
+</body>
+</html>
