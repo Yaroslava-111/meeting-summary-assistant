@@ -15,7 +15,13 @@ require_method('POST');
 
 $body = read_json_body();
 
-$transcript = trim((string) ($body['transcript'] ?? ''));
+$rawTranscript = $body['transcript'] ?? null;
+
+if ($rawTranscript !== null && !is_string($rawTranscript)) {
+    fail('Поле transcript должно быть строкой', 400);
+}
+
+$transcript = trim((string) $rawTranscript);
 
 if ($transcript === '') {
     fail('Поле transcript обязательно', 400);
@@ -79,7 +85,7 @@ if ($result === null) {
 
 $model = $usedModel;
 
-$title = trim((string) ($body['title'] ?? ''));
+$title = is_string($body['title'] ?? null) ? trim($body['title']) : '';
 if ($title === '') {
     $title = (string) ($result['title'] ?? '');
 }

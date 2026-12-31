@@ -25,10 +25,14 @@ if ($method !== 'GET') {
     fail('Метод не поддерживается', 405);
 }
 
-$id = isset($_GET['id']) ? (int) $_GET['id'] : 0;
+$idParam = $_GET['id'] ?? null;
 
-if ($id > 0) {
-    show_meeting($pdo, $id);
+if ($idParam !== null && $idParam !== '') {
+    if (!is_string($idParam) || !preg_match('/^[1-9]\d*$/', $idParam)) {
+        fail('Параметр id должен быть положительным целым числом', 400);
+    }
+
+    show_meeting($pdo, (int) $idParam);
     return;
 }
 
@@ -44,19 +48,26 @@ function list_meetings(PDO $pdo): never
 
     $q = trim((string) ($_GET['q'] ?? ''));
     if ($q !== '') {
-        // Ищем и в названии, и в резюме
-        $where[]      = '(title LIKE :q OR summary LIKE :q)';
-        $params[':q'] = '%' . $q . '%';
+        // Ищем и в названии, и в резюме; %, _ и \ экранируем, чтобы искать буквально
+        $like = '%' . str_replace(['\\', '%', '_'], ['\\\\', '\\%', '\\_'], $q) . '%';
+        $where[]      = "(title LIKE :q ESCAPE '\\' OR summary LIKE :q ESCAPE '\\')";
+        $params[':q'] = $like;
     }
 
     $from = trim((string) ($_GET['date_from'] ?? ''));
-    if (is_valid_date($from)) {
+    if ($from !== '') {
+        if (!is_valid_date($from)) {
+            fail('Некорректная дата в параметре date_from, ожидается YYYY-MM-DD', 400);
+        }
         $where[]            = 'date(created_at) >= :date_from';
         $params[':date_from'] = $from;
     }
 
     $to = trim((string) ($_GET['date_to'] ?? ''));
-    if (is_valid_date($to)) {
+    if ($to !== '') {
+        if (!is_valid_date($to)) {
+            fail('Некорректная дата в параметре date_to, ожидается YYYY-MM-DD', 400);
+        }
         $where[]         = 'date(created_at) <= :date_to';
         $params[':date_to'] = $to;
     }
